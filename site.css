@@ -1034,3 +1034,24 @@ li { margin-bottom: 0.5rem; }
   .season .chips { grid-column: auto; justify-content: flex-end; }
 }
 .food-top + .season { margin-top: 0.5rem; }
+
+/* A short nudge to the app under a page's answer. */
+.app-nudge {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.7rem 0.9rem;
+  align-items: center;
+  margin: 1.2rem 0 1.5rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+}
+.app-nudge img { border-radius: 10px; }
+.app-nudge p { margin: 0; font-size: 0.95rem; color: var(--ink-soft); }
+.app-nudge p b { color: var(--ink); }
+.app-nudge .cta { grid-column: 1 / -1; justify-self: start; padding: 0.6rem 1.2rem; }
+@media (min-width: 40rem) {
+  .app-nudge { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .app-nudge .cta { grid-column: auto; }
+}

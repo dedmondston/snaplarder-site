@@ -8,6 +8,32 @@ export const SITE = 'https://snaplarder.com';
 export const APP_STORE_ID = '6803253210';
 export const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;
 
+/**
+ * Counting downloads from the website. Paste the pt= number from any
+ * campaign link made in App Store Connect (Analytics > Acquisition >
+ * Campaigns) here and rebuild: every App Store link on the site then
+ * carries a campaign name saying which part of the site it came from
+ * (web-home, web-food, web-christmas...). Empty = plain links.
+ */
+export const PROVIDER_TOKEN = '';
+
+/** The campaign name for a page, by where it sits on the site. */
+function campaignFor(path) {
+  if (path === 'index.html') return 'web-home';
+  if (path === 'food/index.html') return 'web-food-guide';
+  if (path.startsWith('food/')) return 'web-food';
+  const name = path.replace(/\.html$/, '');
+  if (/christmas/.test(name)) return 'web-christmas';
+  if (/thanksgiving/.test(name)) return 'web-thanksgiving';
+  return 'web-other';
+}
+
+function tagStoreLinks(html, path) {
+  if (!PROVIDER_TOKEN) return html;
+  const tagged = `https://apps.apple.com/app/apple-store/id${APP_STORE_ID}?pt=${PROVIDER_TOKEN}&amp;ct=${campaignFor(path)}&amp;mt=8`;
+  return html.split(`${APP_STORE_URL}"`).join(`${tagged}"`);
+}
+
 /** The quick links in the bar at the top of every page. */
 const NAV = [
   ['food/', 'Food guide'],
@@ -47,7 +73,7 @@ export function page({ path, title, description, body, absolute = false, noindex
     return `<li><a href="${up}${href}"${current}>${label}</a></li>`;
   }).join('');
 
-  return `<!DOCTYPE html>
+  return tagStoreLinks(`<!DOCTYPE html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
@@ -112,7 +138,7 @@ ${body}
 </footer>
 </body>
 </html>
-`;
+`, path);
 }
 
 export function heading(title, standfirst = '') {

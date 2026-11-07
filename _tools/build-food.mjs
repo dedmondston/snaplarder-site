@@ -237,6 +237,35 @@ ${CATEGORIES.map(([c, label]) => `  <li><a href="${prefix}#${c}">${esc(label)}</
 </ul>`;
 }
 
+/**
+ * A short, relevant nudge to the app, right under the times: the point
+ * where someone has their answer and the food in front of them. Worded
+ * for the kind of food, so it reads as help rather than an advert.
+ */
+function appNudge(f, lname, verb) {
+  const they = verb === 'do' ? 'they' : 'it';
+  let head;
+  let sub;
+  if (COOKED.has(f.key) || f.key === 'leftovers') {
+    head = 'Made too much?';
+    sub = `Add it to SnapLarder and get a reminder before it needs eating or freezing.`;
+  } else if (f.location === 'pantry' && f.days >= 180) {
+    head = 'Forgotten what’s at the back of the cupboard?';
+    sub = 'SnapLarder lists what you have and shows what to use first.';
+  } else if (f.days <= 7) {
+    head = `Bought ${lname} today?`;
+    sub = `SnapLarder reminds you before ${they} ${verb === 'do' ? 'go' : 'goes'} off, and moves the date if you open or freeze ${they === 'it' ? 'it' : 'them'}.`;
+  } else {
+    head = `Keep track of your ${lname}`;
+    sub = 'Scan it once. SnapLarder dates it and reminds you before it goes off.';
+  }
+  return `<aside class="app-nudge" aria-label="SnapLarder app">
+  <img src="../favicon.svg" alt="" width="40" height="40">
+  <p><b>${esc(head)}</b> ${esc(sub)} Free for 14 days.</p>
+  <a class="cta" href="${APP_STORE_URL}">Get the app</a>
+</aside>`;
+}
+
 const capFirst = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** "Opened, frozen and use-by ", or "Use-by date explained " on its own. */
@@ -329,6 +358,8 @@ function foodPage(f, foods) {
 ${rows.map(([k, v, d]) => `  <div class="demo-row"><span>${esc(k)}</span><b class="demo-when">${esc(v)}</b></div>\n  <span class="life life-${urgency(d)}" aria-hidden="true"><i style="width:${barWidth(d)}%"></i></span>`).join('\n')}
   <p class="demo-note">${showOpened(f) ? 'Opening never extends a date: if the packet date comes sooner, go by that. ' : ''}Estimates for quality, not a safety ruling. <a href="../use-by-vs-best-before.html">What the dates mean</a></p>
 </section>
+
+${appNudge(f, lname, verb)}
 
 ${lines.map((l) => `<p>${l}</p>`).join('\n')}
 
