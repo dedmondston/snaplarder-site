@@ -15,7 +15,7 @@ export const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;
  * carries a campaign name saying which part of the site it came from
  * (web-home, web-food, web-christmas...). Empty = plain links.
  */
-export const PROVIDER_TOKEN = '';
+export const PROVIDER_TOKEN = '129328100';
 
 /** The campaign name for a page, by where it sits on the site. */
 function campaignFor(path) {
