@@ -34,6 +34,52 @@ function tagStoreLinks(html, path) {
   return html.split(`${APP_STORE_URL}"`).join(`${tagged}"`);
 }
 
+/**
+ * Seasonal look: 'normal', 'thanksgiving' or 'christmas'. Set it with
+ * SNAPLARDER_SEASON=christmas node _tools/build.mjs ... (or change the
+ * default here). It adds a festive strip under the top bar, decorations
+ * on the home page and the matching leftovers band on the home page and
+ * food guide. Page addresses and the food facts never change with it.
+ */
+export const SEASON = ['thanksgiving', 'christmas'].includes(process.env.SNAPLARDER_SEASON) ? process.env.SNAPLARDER_SEASON : 'normal';
+
+const BANDS = {
+  normal: ['🍲', 'How long do leftovers last?', 'Cooked rice, pasta, curry and the Sunday roast: fridge and freezer times.',
+    [['food/leftovers.html', 'Everyday leftovers', 1], ['christmas-leftovers.html', 'Christmas leftovers'], ['thanksgiving-leftovers.html', 'Thanksgiving leftovers']]],
+  thanksgiving: ['🦃', 'How long do Thanksgiving leftovers last?', 'Turkey, stuffing, mashed potatoes and pie: fridge times, freezing and reheating.',
+    [['thanksgiving-leftovers.html', 'Thanksgiving leftovers', 1], ['christmas-leftovers.html', 'Christmas leftovers'], ['food/leftovers.html', 'Everyday leftovers']]],
+  christmas: ['🎄', 'How long do Christmas leftovers last?', 'Turkey, stuffing, gravy and the rest: fridge times, freezing and reheating.',
+    [['christmas-leftovers.html', 'Christmas leftovers', 1], ['food/leftovers.html', 'Everyday leftovers'], ['thanksgiving-leftovers.html', 'Thanksgiving leftovers']]],
+};
+
+/** The leftovers band on the home page and food guide, for the season. */
+function seasonBand(up) {
+  const [emoji, title, text, links] = BANDS[SEASON];
+  const chips = links.map(([h, l, b]) => `<li><a href="${up}${h}">${b ? `<b>${l}</b>` : l}</a></li>`).join('\n    ');
+  return `<aside class="season" aria-label="Leftovers guides">
+  <span class="season-emoji" aria-hidden="true">${emoji}</span>
+  <div>
+    <h2>${title}</h2>
+    <p>${text}</p>
+  </div>
+  <ul class="chips">
+    ${chips}
+  </ul>
+</aside>`;
+}
+
+/** Home page wording that changes with the season. */
+const HOME_TEXT = {
+  thanksgiving: [['>Food expiry tracker for iPhone<', '>🦃 Ready for the Thanksgiving leftovers<'], ['>Try it free for a fortnight<', '>Try it free this Thanksgiving<']],
+  christmas: [['>Food expiry tracker for iPhone<', '>🎄 Ready for the Christmas leftovers<'], ['>Try it free for a fortnight<', '>Try it free over Christmas<']],
+};
+
+function seasonal(html, path, up) {
+  html = html.replace('<!--season-band-->', seasonBand(up));
+  if (path === 'index.html') for (const [a, b] of HOME_TEXT[SEASON] ?? []) html = html.replace(a, b);
+  return html;
+}
+
 /** The quick links in the bar at the top of every page. */
 const NAV = [
   ['food/', 'Food guide'],
@@ -97,7 +143,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${up}site.css">
 ${extraHead}</head>
-<body>
+<body${SEASON === 'normal' ? '' : ` class="season-${SEASON}"`}>
 <a class="skip" href="#content">Skip to content</a>
 
 <header class="site-head">
@@ -108,8 +154,8 @@ ${extraHead}</head>
   </div>
 </header>
 
-<main id="content" class="wrap">
-${body}
+${SEASON === 'normal' ? '' : '<div class="festive" aria-hidden="true"></div>\n'}<main id="content" class="wrap">
+${seasonal(body, path, up)}
 </main>
 
 <footer class="site-foot">
