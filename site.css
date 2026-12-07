@@ -395,6 +395,11 @@ li { margin-bottom: 0.5rem; }
 }
 .cta-quiet:hover { border-color: var(--fresh); }
 
+/* The price, right under the download button. On wider screens the two
+   buttons share a row and this takes the full width below them. */
+.offer { flex: 0 0 100%; max-width: 32rem; margin: 0.2rem 0 0.5rem; font-size: 0.95rem; }
+@media (min-width: 30rem) { .offer { order: 1; margin: 0.4rem 0 0; } }
+
 .ticks {
   display: flex;
   flex-wrap: wrap;
